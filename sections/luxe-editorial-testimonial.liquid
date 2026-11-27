@@ -1,0 +1,248 @@
+{%- liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign radius_css = section.settings.corner_radius | append: 'px'
+-%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<div
+  class="section section--{{ section.settings.section_width }} spacing-style luxe-testimonial{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="
+    {% render 'spacing-style', settings: section.settings %}
+    --luxe-testimonial-radius: {% if section.settings.section_width == 'full-width' %}0px{% else %}{{ radius_css }}{% endif %};
+    --luxe-testimonial-bg: {{ section.settings.card_background }};
+    --luxe-testimonial-text: {{ section.settings.text_color }};
+  "
+>
+  <div class="luxe-testimonial__stack">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign has_media = false
+        if block.settings.image != blank or request.design_mode
+          assign has_media = true
+        endif
+        assign portrait_alt = block.settings.image.alt | default: block.settings.author_name | default: 'Client editorial portrait'
+      -%}
+
+      <article
+        class="luxe-testimonial__card{% if has_media %} luxe-testimonial__card--with-media{% endif %}"
+        {{ block.shopify_attributes }}
+      >
+        <div class="luxe-testimonial__body">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="luxe-eyebrow luxe-testimonial__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+
+          {%- if block.settings.headline != blank -%}
+            <h2 class="luxe-testimonial__headline">{{ block.settings.headline }}</h2>
+          {%- endif -%}
+
+          {%- if block.settings.quote != blank -%}
+            <blockquote class="luxe-testimonial__quote">
+              {{ block.settings.quote }}
+            </blockquote>
+          {%- endif -%}
+
+          {%- if block.settings.author_name != blank or block.settings.author_role != blank -%}
+            <footer class="luxe-testimonial__attribution">
+              {%- if block.settings.author_name != blank -%}
+                <cite class="luxe-testimonial__author">{{ block.settings.author_name | escape }}</cite>
+              {%- endif -%}
+              {%- if block.settings.author_role != blank -%}
+                <span class="luxe-testimonial__role">{{ block.settings.author_role | escape }}</span>
+              {%- endif -%}
+            </footer>
+          {%- endif -%}
+
+          {%- if block.settings.brand_message != blank -%}
+            <p class="luxe-testimonial__brand-message">{{ block.settings.brand_message | escape }}</p>
+          {%- endif -%}
+
+          {%- if block.settings.cta_label != blank and block.settings.cta_link != blank -%}
+            <div class="luxe-testimonial__cta">
+              <a
+                href="{{ block.settings.cta_link }}"
+                class="luxe-pill-button luxe-pill-button--inverse"
+              >
+                {{ block.settings.cta_label | escape }}
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if has_media -%}
+          <div class="luxe-testimonial__media">
+            {% render 'luxe-media-frame',
+              image: block.settings.image,
+              aspect_ratio: '4 / 5',
+              aspect_ratio_mobile: '4 / 3',
+              focal_point: block.settings.image_focal_point,
+              sizes: '(min-width: 990px) 42vw, 100vw',
+              widths: '375, 550, 750, 1100, 1500',
+              alt: portrait_alt,
+              loading: 'lazy',
+              placeholder_name: 'lifestyle-2',
+              radius: '0px'
+            %}
+          </div>
+        {%- endif -%}
+      </article>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Editorial Testimonial",
+  "tag": "section",
+  "class": "luxe-section-editorial-testimonial",
+  "max_blocks": 3,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Client Perspectives"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page width (framed)" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background color",
+      "default": "#c9b29b"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Card text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Outer section background"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "headline",
+          "label": "Quote headline",
+          "default": "Impeccable tailoring and effortless delivery."
+        },
+        {
+          "type": "richtext",
+          "id": "quote",
+          "label": "Quote body",
+          "default": "<p>From fabric drape to final presentation, every piece arrives ready to wear with understated refinement and remarkable consistency.</p>"
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Attribution name",
+          "default": "Julian Vance"
+        },
+        {
+          "type": "text",
+          "id": "author_role",
+          "label": "Role or location (optional)",
+          "default": "Creative Director, London"
+        },
+        {
+          "type": "text",
+          "id": "brand_message",
+          "label": "Brand message (optional)"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "CTA label (optional)"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "CTA link (optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Editorial portrait (optional)"
+        },
+        {
+          "type": "select",
+          "id": "image_focal_point",
+          "label": "Image focal point",
+          "options": [
+            { "value": "center center", "label": "Center" },
+            { "value": "center top", "label": "Top" },
+            { "value": "center bottom", "label": "Bottom" },
+            { "value": "left center", "label": "Left" },
+            { "value": "right center", "label": "Right" }
+          ],
+          "default": "center top"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial Testimonial",
+      "category": "Editorial",
+      "blocks": [
+        {
+          "type": "testimonial"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

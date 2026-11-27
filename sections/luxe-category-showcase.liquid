@@ -1,0 +1,331 @@
+{%- liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign radius_css = section.settings.card_radius | append: 'px'
+  assign grid_layout_class = 'luxe-categories__grid--' | append: section.settings.desktop_layout
+  assign mobile_layout_class = ''
+  if section.settings.mobile_layout == 'scroll-snap'
+    assign mobile_layout_class = ' luxe-categories__grid--mobile-scroll'
+  endif
+-%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<div
+  class="section section--{{ section.settings.section_width }} spacing-style luxe-categories{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="
+    {% render 'spacing-style', settings: section.settings %}
+    --luxe-cat-height-desktop: {{ section.settings.card_height_desktop }}px;
+    --luxe-cat-cols: {{ section.blocks.size | at_most: 4 | at_least: 2 }};
+  "
+>
+  {% render 'luxe-section-header',
+    eyebrow: section.settings.eyebrow,
+    heading: section.settings.heading,
+    heading_size: section.settings.heading_size,
+    description: section.settings.description,
+    alignment: section.settings.header_alignment,
+    show_divider: section.settings.show_divider
+  %}
+
+  <div class="luxe-categories__grid {{ grid_layout_class }}{{ mobile_layout_class }}">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign target_collection = block.settings.collection
+        assign card_image = block.settings.image_override | default: target_collection.featured_image
+        assign card_title = block.settings.custom_heading | default: target_collection.title
+        assign card_desc = block.settings.custom_description
+        if card_desc == blank and target_collection != blank and section.settings.show_collection_description
+          assign card_desc = target_collection.description | strip_html | truncate: 80
+        endif
+
+        assign card_url = target_collection.url
+        assign has_valid_collection = false
+        if target_collection != blank and card_url != blank
+          assign has_valid_collection = true
+        endif
+
+        assign card_alt = card_image.alt | default: card_title | default: 'Collection category'
+        assign placeholder_index = forloop.index | modulo: 4
+        if placeholder_index == 0
+          assign placeholder_index = 4
+        endif
+        assign card_placeholder = 'collection-apparel-' | append: placeholder_index
+      -%}
+
+      {%- if has_valid_collection or request.design_mode -%}
+        <article
+          class="luxe-categories__item"
+          {{ block.shopify_attributes }}
+        >
+          {%- capture category_inner -%}
+            <div class="luxe-categories__media-wrap">
+              {% render 'luxe-media-frame',
+                image: card_image,
+                aspect_ratio: '4 / 5',
+                aspect_ratio_mobile: '4 / 5',
+                focal_point: block.settings.image_focal_point,
+                sizes: '(min-width: 990px) 28vw, (min-width: 750px) 50vw, 76vw',
+                widths: '375, 550, 750, 1100, 1500',
+                alt: card_alt,
+                loading: 'lazy',
+                placeholder_name: card_placeholder,
+                radius: radius_css,
+                enable_zoom: true
+              %}
+            </div>
+
+            <div class="luxe-categories__footer{% if block.settings.highlight_pill %} luxe-categories__footer--highlight{% endif %}">
+              <div class="luxe-categories__label-wrap">
+                <h3 class="luxe-categories__title">
+                  {{- card_title | default: 'Select a collection' | escape -}}
+                </h3>
+                {%- if card_desc != blank -%}
+                  <p class="luxe-categories__desc">{{ card_desc | escape }}</p>
+                {%- endif -%}
+              </div>
+
+              <span class="luxe-icon-circle luxe-categories__arrow" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          {%- endcapture -%}
+
+          {%- if has_valid_collection -%}
+            <a
+              href="{{ card_url }}"
+              class="luxe-categories__link"
+              aria-label="Explore {{ card_title | escape }}"
+            >
+              {{ category_inner }}
+            </a>
+          {%- else -%}
+            <div class="luxe-categories__link">
+              {{ category_inner }}
+            </div>
+          {%- endif -%}
+        </article>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Category Showcase",
+  "tag": "section",
+  "class": "luxe-section-category-showcase",
+  "max_blocks": 4,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Crafted for the Modern Man"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "sm", "label": "Small" },
+        { "value": "md", "label": "Medium" },
+        { "value": "lg", "label": "Large" }
+      ],
+      "default": "md"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "Timeless tailoring, structured outerwear, and elevated knitwear built for international wardrobes."
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header alignment",
+      "options": [
+        { "value": "split", "label": "Split (Heading left, copy right)" },
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "label": "Show header divider",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Layout & cards"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Desktop grid layout",
+      "options": [
+        { "value": "asymmetric", "label": "Asymmetric (Expanded lead card)" },
+        { "value": "uniform", "label": "Uniform columns" }
+      ],
+      "default": "asymmetric"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "options": [
+        { "value": "scroll-snap", "label": "Horizontal swipe" },
+        { "value": "grid", "label": "2-column grid" }
+      ],
+      "default": "scroll-snap"
+    },
+    {
+      "type": "range",
+      "id": "card_height_desktop",
+      "label": "Desktop card height (asymmetric)",
+      "min": 360,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "default": 480
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "label": "Show collection description fallback",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category_item",
+      "name": "Collection category",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "custom_heading",
+          "label": "Custom heading (optional)"
+        },
+        {
+          "type": "text",
+          "id": "custom_description",
+          "label": "Custom description (optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_override",
+          "label": "Image override (optional)"
+        },
+        {
+          "type": "select",
+          "id": "image_focal_point",
+          "label": "Image focal point",
+          "options": [
+            { "value": "center center", "label": "Center" },
+            { "value": "center top", "label": "Top" },
+            { "value": "center bottom", "label": "Bottom" },
+            { "value": "left center", "label": "Left" },
+            { "value": "right center", "label": "Right" }
+          ],
+          "default": "center top"
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight_pill",
+          "label": "Highlight category pill",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category Showcase",
+      "category": "Editorial",
+      "blocks": [
+        {
+          "type": "category_item",
+          "settings": { "highlight_pill": true }
+        },
+        {
+          "type": "category_item"
+        },
+        {
+          "type": "category_item"
+        },
+        {
+          "type": "category_item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

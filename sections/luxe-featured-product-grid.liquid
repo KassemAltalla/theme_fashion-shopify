@@ -1,0 +1,357 @@
+{%- liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign target_collection = section.settings.collection
+  assign max_products = section.settings.products_to_show | default: 6
+  assign list_modifier = 'luxe-product-grid__list--uniform'
+  if section.settings.layout_style == 'editorial_asymmetric'
+    assign list_modifier = 'luxe-product-grid__list--asymmetric'
+  endif
+
+  assign has_products = false
+  if target_collection != blank and target_collection.products_count > 0
+    assign has_products = true
+  endif
+-%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<div
+  class="section section--{{ section.settings.section_width }} spacing-style luxe-product-grid{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="
+    {% render 'spacing-style', settings: section.settings %}
+    --luxe-grid-cols: {{ section.settings.columns_desktop }};
+    --luxe-grid-row-height: {{ section.settings.row_height_desktop }}px;
+  "
+>
+  <div class="luxe-product-grid__top">
+    {% render 'luxe-section-header',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      heading_size: section.settings.heading_size,
+      description: section.settings.description,
+      alignment: 'left'
+    %}
+
+    {%- if section.settings.filter_collections != blank or section.settings.view_all_label != blank -%}
+      <nav class="luxe-product-grid__pills" aria-label="Featured collections">
+        {%- if target_collection != blank -%}
+          <a
+            href="{{ target_collection.url }}"
+            class="luxe-product-grid__pill luxe-product-grid__pill--active"
+          >
+            All
+          </a>
+        {%- endif -%}
+
+        {%- for filter_col in section.settings.filter_collections -%}
+          {%- if filter_col != blank -%}
+            <a
+              href="{{ filter_col.url }}"
+              class="luxe-product-grid__pill"
+            >
+              {{- filter_col.title | escape -}}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- if section.settings.view_all_label != blank and target_collection != blank -%}
+          <a
+            href="{{ target_collection.url }}"
+            class="luxe-product-grid__pill"
+          >
+            {{- section.settings.view_all_label | escape -}}
+          </a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+  </div>
+
+  {%- if has_products -%}
+    <div class="luxe-product-grid__list {{ list_modifier }}">
+      {%- paginate target_collection.products by max_products -%}
+        {%- for product in target_collection.products limit: max_products -%}
+          {%- liquid
+            assign cycle_pos = forloop.index0 | modulo: 6
+            assign is_wide = false
+            if section.settings.layout_style == 'editorial_asymmetric'
+              if cycle_pos == 2 or cycle_pos == 3
+                assign is_wide = true
+              endif
+            endif
+          -%}
+          <div class="luxe-product-grid__item{% if is_wide %} luxe-product-grid__item--wide{% endif %}">
+            {% content_for 'block',
+              type: '_product-card',
+              id: 'static-product-card',
+              closest.product: product,
+              product_view_context: 'collection'
+            %}
+          </div>
+        {%- endfor -%}
+      {%- endpaginate -%}
+    </div>
+  {%- elsif request.design_mode -%}
+    <div class="luxe-product-grid__list {{ list_modifier }}">
+      {%- for i in (1..max_products) -%}
+        {%- liquid
+          assign cycle_pos = forloop.index0 | modulo: 6
+          assign is_wide = false
+          if section.settings.layout_style == 'editorial_asymmetric'
+            if cycle_pos == 2 or cycle_pos == 3
+              assign is_wide = true
+            endif
+          endif
+        -%}
+        <div class="luxe-product-grid__item{% if is_wide %} luxe-product-grid__item--wide{% endif %}">
+          {% content_for 'block',
+            type: '_product-card',
+            id: 'static-product-card',
+            closest.product: null
+          %}
+        </div>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <div class="luxe-product-grid__empty">
+      <p>Select a collection with active products in the Theme Editor to populate this showcase.</p>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Featured Product Grid",
+  "tag": "section",
+  "class": "luxe-section-featured-product-grid",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "New & Curated"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "sm", "label": "Small" },
+        { "value": "md", "label": "Medium" },
+        { "value": "lg", "label": "Large" }
+      ],
+      "default": "md"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "header",
+      "content": "Products & collections"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Featured collection"
+    },
+    {
+      "type": "collection_list",
+      "id": "filter_collections",
+      "label": "Category navigation pills (optional)",
+      "limit": 6
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all pill label",
+      "default": "View all"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Maximum products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Grid layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "Desktop grid layout",
+      "options": [
+        { "value": "editorial_asymmetric", "label": "Editorial asymmetric (varied proportions)" },
+        { "value": "uniform", "label": "Uniform columns" }
+      ],
+      "default": "editorial_asymmetric"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Desktop columns (uniform layout)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ section.settings.layout_style == 'uniform' }}"
+    },
+    {
+      "type": "range",
+      "id": "row_height_desktop",
+      "label": "Desktop media row height (asymmetric)",
+      "min": 320,
+      "max": 520,
+      "step": 20,
+      "unit": "px",
+      "default": 400,
+      "visible_if": "{{ section.settings.layout_style == 'editorial_asymmetric' }}"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Product Grid",
+      "category": "Editorial",
+      "settings": {
+        "heading": "New & Curated",
+        "layout_style": "editorial_asymmetric",
+        "products_to_show": 6
+      },
+      "blocks": {
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "t:names.product_card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 8,
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product-card-gallery": {
+              "type": "_product-card-gallery",
+              "name": "t:names.product_card_media",
+              "settings": {
+                "image_ratio": "portrait",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 12,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              }
+            },
+            "product_title": {
+              "type": "product-title",
+              "name": "t:names.product_title",
+              "settings": {
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "paragraph",
+                "font": "var(--font-body--family)",
+                "font_size": "0.875rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 4,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              }
+            },
+            "price": {
+              "type": "price",
+              "name": "t:names.product_price",
+              "settings": {
+                "show_sale_price_first": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h6",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "0.875rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              }
+            }
+          },
+          "block_order": ["product-card-gallery", "product_title", "price"]
+        }
+      }
+    }
+  ]
+}
+{% endschema %}

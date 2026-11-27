@@ -1,0 +1,353 @@
+{%- liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign hero_loading = 'lazy'
+  assign hero_priority = 'auto'
+  if section.index == 1
+    assign hero_loading = 'eager'
+    assign hero_priority = 'high'
+  endif
+
+  case section.settings.section_height
+    when 'small'
+      assign height_desktop = '500px'
+      assign height_mobile = '440px'
+    when 'medium'
+      assign height_desktop = '620px'
+      assign height_mobile = '520px'
+    when 'large'
+      assign height_desktop = '740px'
+      assign height_mobile = '600px'
+    when 'full'
+      assign height_desktop = '84svh'
+      assign height_mobile = '76svh'
+    else
+      assign height_desktop = '620px'
+      assign height_mobile = '520px'
+  endcase
+
+  case section.settings.content_position
+    when 'top-left'
+      assign hero_justify = 'flex-start'
+      assign hero_align = 'flex-start'
+    when 'middle-left'
+      assign hero_justify = 'center'
+      assign hero_align = 'flex-start'
+    when 'bottom-left'
+      assign hero_justify = 'flex-end'
+      assign hero_align = 'flex-start'
+    when 'center'
+      assign hero_justify = 'center'
+      assign hero_align = 'center'
+    when 'bottom-center'
+      assign hero_justify = 'flex-end'
+      assign hero_align = 'center'
+    else
+      assign hero_justify = 'center'
+      assign hero_align = 'flex-start'
+  endcase
+
+  case section.settings.text_alignment
+    when 'center'
+      assign text_align_css = 'center'
+      assign hero_align = 'center'
+    when 'right'
+      assign text_align_css = 'end'
+      assign hero_align = 'flex-end'
+    else
+      assign text_align_css = 'start'
+  endcase
+
+  assign overlay_decimal = section.settings.overlay_opacity | divided_by: 100.0
+  assign heading_tag = section.settings.heading_tag | default: 'h1'
+  assign hero_alt = section.settings.desktop_image.alt | default: section.settings.heading | strip_html
+-%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<div
+  class="section section--{{ section.settings.section_width }} spacing-style luxe-hero{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div
+    class="luxe-hero__surface"
+    style="
+      --luxe-hero-height-desktop: {{ height_desktop }};
+      --luxe-hero-height-mobile: {{ height_mobile }};
+      --luxe-hero-radius: {% if section.settings.section_width == 'full-width' %}0px{% else %}{{ section.settings.corner_radius }}px{% endif %};
+      --luxe-hero-bg: {{ section.settings.container_background }};
+      --luxe-hero-text: {{ section.settings.text_color }};
+      --luxe-hero-overlay: {{ overlay_decimal }};
+      --luxe-hero-justify: {{ hero_justify }};
+      --luxe-hero-align: {{ hero_align }};
+      --luxe-hero-text-align: {{ text_align_css }};
+    "
+  >
+    <div class="luxe-hero__media">
+      {% render 'luxe-media-frame',
+        image: section.settings.desktop_image,
+        mobile_image: section.settings.mobile_image,
+        focal_point: section.settings.image_focal_point,
+        sizes: '(min-width: 1440px) 1440px, 100vw',
+        widths: '550, 750, 1100, 1500, 1920, 2560',
+        alt: hero_alt,
+        loading: hero_loading,
+        fetchpriority: hero_priority,
+        placeholder_name: 'hero-apparel-1',
+        radius: '0px'
+      %}
+    </div>
+
+    {%- if section.settings.overlay_opacity > 0 -%}
+      <div class="luxe-hero__scrim" aria-hidden="true"></div>
+    {%- endif -%}
+
+    <div class="luxe-hero__inner">
+      <div class="luxe-hero__content">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="luxe-eyebrow luxe-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <{{ heading_tag }} class="luxe-hero__heading">
+            {{- section.settings.heading -}}
+          </{{ heading_tag }}>
+        {%- endif -%}
+
+        {%- if section.settings.description != blank -%}
+          <p class="luxe-hero__description">{{ section.settings.description }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.primary_cta_label != blank or section.settings.secondary_cta_label != blank -%}
+          <div class="luxe-hero__actions">
+            {%- if section.settings.primary_cta_label != blank and section.settings.primary_cta_link != blank -%}
+              <a
+                href="{{ section.settings.primary_cta_link }}"
+                class="luxe-pill-button luxe-pill-button--inverse"
+              >
+                {{ section.settings.primary_cta_label | escape }}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.secondary_cta_label != blank and section.settings.secondary_cta_link != blank -%}
+              <a
+                href="{{ section.settings.secondary_cta_link }}"
+                class="luxe-pill-button luxe-pill-button--outline"
+              >
+                {{ section.settings.secondary_cta_label | escape }}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Editorial Campaign Hero",
+  "tag": "section",
+  "class": "luxe-section-campaign-hero",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Campaign media"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image (optional)"
+    },
+    {
+      "type": "select",
+      "id": "image_focal_point",
+      "label": "Image focal point",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "default": 35
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Autumn / Winter Collection"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Curated Tailoring & Modern Silhouettes"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML tag",
+      "options": [
+        { "value": "h1", "label": "H1 (Primary page hero)" },
+        { "value": "h2", "label": "H2 (Secondary banner)" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "Architectural menswear crafted from Italian wool, brushed cashmere, and structured cotton."
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_label",
+      "label": "Primary CTA label",
+      "default": "Explore Collection"
+    },
+    {
+      "type": "url",
+      "id": "primary_cta_link",
+      "label": "Primary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "label": "Secondary CTA label"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "Secondary CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Layout & appearance"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page width (framed)" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Section height",
+      "options": [
+        { "value": "small", "label": "Compact" },
+        { "value": "medium", "label": "Standard" },
+        { "value": "large", "label": "Tall" },
+        { "value": "full", "label": "Viewport" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "options": [
+        { "value": "top-left", "label": "Top left" },
+        { "value": "middle-left", "label": "Middle left" },
+        { "value": "bottom-left", "label": "Bottom left" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom-center", "label": "Bottom center" }
+      ],
+      "default": "middle-left"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Container corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "container_background",
+      "label": "Campaign card background",
+      "default": "#231f1d"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#faf9f6"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Outer section background"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial Campaign Hero",
+      "category": "Editorial"
+    }
+  ]
+}
+{% endschema %}

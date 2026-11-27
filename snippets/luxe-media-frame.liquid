@@ -1,0 +1,129 @@
+{%- doc -%}
+  Renders a responsive, aspect-ratio-locked Shopify media frame with optional
+  mobile art direction (<picture>), focal-point support, overlay scrim, and
+  optional link wrapper (never nests links).
+
+  @param {object} [image] - Primary desktop Shopify image object
+  @param {object} [mobile_image] - Optional mobile art-direction Shopify image object
+  @param {string} [aspect_ratio] - Desktop CSS aspect-ratio (e.g. '4 / 5', '16 / 9')
+  @param {string} [aspect_ratio_mobile] - Optional mobile CSS aspect-ratio
+  @param {string} [focal_point] - Optional CSS object-position override (e.g. 'center top')
+  @param {string} [sizes] - Responsive sizes attribute (default: '100vw')
+  @param {string} [widths] - Comma-separated srcset widths
+  @param {string} [alt] - Accessible alt text fallback
+  @param {string} [loading] - Image loading attribute ('lazy' or 'eager'; default 'lazy')
+  @param {string} [fetchpriority] - Fetch priority ('auto', 'high', 'low'; default 'auto')
+  @param {number} [overlay_opacity] - Optional bottom scrim opacity (0 to 100)
+  @param {string} [link] - Optional URL to wrap the media frame (omit when parent is already an <a>)
+  @param {string} [link_label] - Accessible aria-label for link wrapper when no visible text exists
+  @param {string} [placeholder_name] - Shopify placeholder_svg_tag name (default 'lifestyle-1')
+  @param {string} [class] - Additional CSS classes on the outer wrapper
+  @param {string} [radius] - Optional CSS border-radius value (e.g. '16px')
+  @param {boolean} [enable_zoom] - Enables subtle editorial hover zoom (default false)
+{%- enddoc -%}
+
+{%- liquid
+  assign media_sizes = sizes | default: '100vw'
+  assign media_widths = widths | default: '375, 550, 750, 1100, 1500, 1920, 2560'
+  assign media_loading = loading | default: 'lazy'
+  assign media_priority = fetchpriority | default: 'auto'
+  assign media_placeholder = placeholder_name | default: 'lifestyle-1'
+  assign media_alt = alt | default: image.alt | default: '' | escape
+
+  assign resolved_focal = focal_point
+  if resolved_focal == blank and image != blank and image.presentation.focal_point != blank
+    assign resolved_focal = image.presentation.focal_point
+  endif
+  assign resolved_focal = resolved_focal | default: 'center center'
+
+  assign overlay_decimal = 0
+  if overlay_opacity != blank and overlay_opacity > 0
+    assign overlay_decimal = overlay_opacity | divided_by: 100.0
+  endif
+
+  assign frame_classes = 'luxe-media-frame'
+  if enable_zoom
+    assign frame_classes = frame_classes | append: ' luxe-media-frame--zoom'
+  endif
+  if class != blank
+    assign frame_classes = frame_classes | append: ' ' | append: class
+  endif
+-%}
+
+{%- capture media_markup -%}
+  {%- if image != blank and mobile_image != blank -%}
+    <picture class="luxe-media-frame__picture">
+      <source
+        media="(max-width: 749px)"
+        srcset="
+          {{ mobile_image | image_url: width: 375 }} 375w,
+          {{ mobile_image | image_url: width: 550 }} 550w,
+          {{ mobile_image | image_url: width: 750 }} 750w,
+          {{ mobile_image | image_url: width: 1100 }} 1100w
+        "
+        sizes="100vw"
+        width="{{ mobile_image.width }}"
+        height="{{ mobile_image.height }}"
+      >
+      {{
+        image
+        | image_url: width: 2560
+        | image_tag:
+          widths: media_widths,
+          sizes: media_sizes,
+          alt: media_alt,
+          class: 'luxe-media-frame__img',
+          loading: media_loading,
+          fetchpriority: media_priority,
+          decoding: 'async'
+      }}
+    </picture>
+  {%- elsif image != blank -%}
+    {{
+      image
+      | image_url: width: 2560
+      | image_tag:
+        widths: media_widths,
+        sizes: media_sizes,
+        alt: media_alt,
+        class: 'luxe-media-frame__img',
+        loading: media_loading,
+        fetchpriority: media_priority,
+        decoding: 'async'
+    }}
+  {%- else -%}
+    {{ media_placeholder | placeholder_svg_tag: 'luxe-media-frame__placeholder' }}
+  {%- endif -%}
+
+  {%- if overlay_decimal > 0 -%}
+    <div
+      class="luxe-media-frame__overlay"
+      aria-hidden="true"
+      style="--luxe-overlay-opacity: {{ overlay_decimal }};"
+    ></div>
+  {%- endif -%}
+{%- endcapture -%}
+
+<div
+  class="{{ frame_classes }}"
+  style="
+    {% if aspect_ratio != blank %}--luxe-frame-ratio: {{ aspect_ratio }};{% endif %}
+    {% if aspect_ratio_mobile != blank %}--luxe-frame-ratio-mobile: {{ aspect_ratio_mobile }};{% endif %}
+    {% if radius != blank %}--luxe-frame-radius: {{ radius }};{% endif %}
+    --luxe-focal-point: {{ resolved_focal }};
+  "
+>
+  {%- if link != blank -%}
+    <a
+      href="{{ link }}"
+      class="luxe-media-frame__link"
+      {% if link_label != blank %}
+        aria-label="{{ link_label | escape }}"
+      {% endif %}
+    >
+      {{ media_markup }}
+    </a>
+  {%- else -%}
+    {{ media_markup }}
+  {%- endif -%}
+</div>

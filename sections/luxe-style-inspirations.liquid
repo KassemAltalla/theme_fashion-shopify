@@ -1,0 +1,306 @@
+{%- liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign radius_css = section.settings.card_radius | append: 'px'
+-%}
+
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+<div
+  class="section section--{{ section.settings.section_width }} spacing-style luxe-inspirations{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-style', settings: section.settings %}; --luxe-insp-radius: {{ radius_css }};"
+>
+  <div class="luxe-inspirations__layout{% if section.settings.layout_alignment == 'intro-right' %} luxe-inspirations__layout--intro-right{% endif %}">
+    <div class="luxe-inspirations__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="luxe-eyebrow luxe-inspirations__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="luxe-inspirations__heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <div class="luxe-inspirations__description">{{ section.settings.description }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+        <div class="luxe-inspirations__cta">
+          <a
+            href="{{ section.settings.cta_link }}"
+            class="luxe-pill-button luxe-pill-button--primary"
+          >
+            {{ section.settings.cta_label | escape }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="luxe-inspirations__grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign card_alt = block.settings.image.alt | default: block.settings.title | strip_html | default: 'Editorial menswear look'
+          assign card_placeholder = 'collection-apparel-' | append: forloop.index
+          if forloop.index > 4
+            assign card_placeholder = 'collection-apparel-1'
+          endif
+        -%}
+        <article
+          class="luxe-inspirations__card"
+          {{ block.shopify_attributes }}
+        >
+          {%- capture card_inner -%}
+            {% render 'luxe-media-frame',
+              image: block.settings.image,
+              aspect_ratio: section.settings.card_aspect_ratio,
+              aspect_ratio_mobile: '4 / 5',
+              focal_point: block.settings.image_focal_point,
+              sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw',
+              widths: '375, 550, 750, 1100, 1500',
+              alt: card_alt,
+              loading: 'lazy',
+              overlay_opacity: block.settings.overlay_opacity,
+              placeholder_name: card_placeholder,
+              radius: radius_css,
+              enable_zoom: true
+            %}
+
+            <div class="luxe-inspirations__card-overlay">
+              <div class="luxe-inspirations__card-copy">
+                {%- if block.settings.title != blank -%}
+                  <h3 class="luxe-inspirations__card-title">{{ block.settings.title }}</h3>
+                {%- endif -%}
+
+                {%- if block.settings.description != blank -%}
+                  <p class="luxe-inspirations__card-desc">{{ block.settings.description | escape }}</p>
+                {%- endif -%}
+
+                {%- if block.settings.cta_label != blank -%}
+                  <span class="luxe-inspirations__card-cta">{{ block.settings.cta_label | escape }}</span>
+                {%- endif -%}
+              </div>
+
+              {%- if block.settings.link != blank -%}
+                <span class="luxe-icon-circle luxe-inspirations__arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              {%- endif -%}
+            </div>
+          {%- endcapture -%}
+
+          {%- if block.settings.link != blank -%}
+            <a
+              href="{{ block.settings.link }}"
+              class="luxe-inspirations__card-link"
+              aria-label="{{ block.settings.title | strip_html | default: block.settings.cta_label | default: 'Explore look' | escape }}"
+            >
+              {{ card_inner }}
+            </a>
+          {%- else -%}
+            <div class="luxe-inspirations__card-link">
+              {{ card_inner }}
+            </div>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Editorial Inspirations",
+  "tag": "section",
+  "class": "luxe-section-style-inspirations",
+  "max_blocks": 4,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Editorial intro"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Lookbook"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Style Inspirations"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Effortless combinations for contemporary dressing — from relaxed architectural tailoring to refined off-duty layers.</p>"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "Explore Lookbook"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Layout & appearance"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "layout_alignment",
+      "label": "Intro position (desktop)",
+      "options": [
+        { "value": "intro-left", "label": "Left" },
+        { "value": "intro-right", "label": "Right" }
+      ],
+      "default": "intro-left"
+    },
+    {
+      "type": "select",
+      "id": "card_aspect_ratio",
+      "label": "Card image aspect ratio",
+      "options": [
+        { "value": "4 / 5", "label": "Portrait (4:5)" },
+        { "value": "3 / 4", "label": "Tall portrait (3:4)" },
+        { "value": "1 / 1", "label": "Square (1:1)" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "inspiration_card",
+      "name": "Inspiration card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "select",
+          "id": "image_focal_point",
+          "label": "Image focal point",
+          "options": [
+            { "value": "center center", "label": "Center" },
+            { "value": "center top", "label": "Top" },
+            { "value": "center bottom", "label": "Bottom" },
+            { "value": "left center", "label": "Left" },
+            { "value": "right center", "label": "Right" }
+          ],
+          "default": "center top"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Title",
+          "default": "Relaxed Tailoring"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Short description"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "CTA label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Overlay opacity",
+          "min": 0,
+          "max": 70,
+          "step": 5,
+          "unit": "%",
+          "default": 45
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial Inspirations",
+      "category": "Editorial",
+      "blocks": [
+        {
+          "type": "inspiration_card",
+          "settings": {
+            "title": "Modern Tailoring"
+          }
+        },
+        {
+          "type": "inspiration_card",
+          "settings": {
+            "title": "Monochrome Layers"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

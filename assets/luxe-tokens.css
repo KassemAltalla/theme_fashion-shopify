@@ -188,3 +188,48 @@
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Phase 2: Scoped Editorial Header & Footer Polish (Horizon Native Reuse)
+   Strictly non-destructive visual refinements for native Horizon sections.
+   ========================================================================== */
+
+/* Header wordmark editorial poise when text fallback is rendered */
+.header-section .header-logo .header-logo__image-container span {
+  font-family: var(--luxe-font-display);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Subtle tracking on uppercase desktop navigation links */
+.header-section .menu-list__link {
+  letter-spacing: var(--luxe-tracking-micro);
+}
+
+/* Spacious editorial 4-column proportion for Footer (wider Brand + Newsletter col) */
+@media screen and (min-width: 990px) {
+  footer .footer-content[style*='--grid-columns: 4'] {
+    grid-template-columns: minmax(280px, 1.45fr) repeat(3, minmax(0, 1fr));
+    column-gap: var(--luxe-space-lg);
+  }
+}
+
+/* Refine Footer column headings & subtle link hover */
+footer .footer-content .menu__heading {
+  font-family: var(--luxe-font-ui);
+  font-size: var(--font-size--2xs, 0.75rem);
+  font-weight: 600;
+  letter-spacing: var(--luxe-tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+footer .footer-content .email-signup__input-group {
+  max-width: 24rem;
+}
+
+/* Balanced dark copyright & policy utility bar */
+footer .footer-utilities {
+  letter-spacing: 0.02em;
+}
+

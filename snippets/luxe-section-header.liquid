@@ -1,0 +1,73 @@
+{%- doc -%}
+  Renders a reusable editorial section header supporting eyebrow, heading,
+  description, optional CTA button, alignment, heading size, and optional divider.
+
+  @param {string} [eyebrow] - Small uppercase tracked label above the heading
+  @param {string} [heading] - Primary section heading (supports inline_richtext)
+  @param {string} [heading_tag] - Semantic HTML tag ('h1', 'h2', 'h3'; default 'h2')
+  @param {string} [heading_size] - Size token ('sm', 'md', 'lg'; default 'md')
+  @param {string} [description] - Supporting editorial copy
+  @param {string} [cta_label] - Optional CTA button text
+  @param {string} [cta_link] - Optional CTA URL
+  @param {string} [cta_style] - Button style ('primary', 'outline', 'inverse'; default 'outline')
+  @param {string} [alignment] - Header alignment ('left', 'center', 'right', 'split'; default 'left')
+  @param {boolean} [show_divider] - Renders a subtle hairline divider below the header
+  @param {string} [class] - Additional CSS classes
+{%- enddoc -%}
+
+{%- liquid
+  assign resolved_tag = heading_tag | default: 'h2'
+  unless resolved_tag == 'h1' or resolved_tag == 'h2' or resolved_tag == 'h3'
+    assign resolved_tag = 'h2'
+  endunless
+
+  assign resolved_size = heading_size | default: 'md'
+  assign resolved_alignment = alignment | default: 'left'
+  assign resolved_cta_style = cta_style | default: 'outline'
+
+  assign has_header_content = false
+  if eyebrow != blank or heading != blank or description != blank or cta_label != blank
+    assign has_header_content = true
+  endif
+-%}
+
+{%- if has_header_content -%}
+  <div class="luxe-section-header luxe-section-header--{{ resolved_alignment }}{% if class != blank %} {{ class }}{% endif %}">
+    <div class="luxe-section-header__copy">
+      {%- if eyebrow != blank -%}
+        <p class="luxe-eyebrow luxe-section-header__eyebrow">{{ eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if heading != blank -%}
+        <{{ resolved_tag }} class="luxe-section-header__heading luxe-section-header__heading--{{ resolved_size }}">
+          {{- heading -}}
+        </{{ resolved_tag }}>
+      {%- endif -%}
+
+      {%- if description != blank and resolved_alignment != 'split' -%}
+        <div class="luxe-section-header__description">{{ description }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if resolved_alignment == 'split' and description != blank or cta_label != blank -%}
+      <div class="luxe-section-header__meta">
+        {%- if resolved_alignment == 'split' and description != blank -%}
+          <div class="luxe-section-header__description">{{ description }}</div>
+        {%- endif -%}
+
+        {%- if cta_label != blank and cta_link != blank -%}
+          <a
+            href="{{ cta_link }}"
+            class="luxe-pill-button luxe-pill-button--{{ resolved_cta_style }}"
+          >
+            {{ cta_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if show_divider -%}
+      <hr class="luxe-section-header__divider">
+    {%- endif -%}
+  </div>
+{%- endif -%}

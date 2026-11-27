@@ -1,0 +1,190 @@
+/* ==========================================================================
+   FASHION — Editorial Design System Tokens (Horizon v4.1.1 Extension)
+   Non-destructive semantic token layer. Does not override Horizon core
+   layout, scroll-container (.page-wrapper), cart, search, or PDP mechanics.
+   ========================================================================== */
+
+:root {
+  /* Editorial Surface & Menswear Tonal Palette */
+  --luxe-surface-canvas: var(--color-background, #ffffff);
+  --luxe-surface-stone: #f5f4f0;
+  --luxe-surface-sand: #c9b29b;
+  --luxe-surface-espresso: #231f1d;
+  --luxe-surface-charcoal: #121212;
+
+  /* Ink & Contrast Tokens */
+  --luxe-ink-primary: var(--color-foreground, #121212);
+  --luxe-ink-secondary: #4e4d4a;
+  --luxe-ink-muted: #6b6a66;
+  --luxe-ink-inverse: #faf9f6;
+
+  /* Borders & Hairlines */
+  --luxe-border-subtle: rgb(18 18 18 / 0.1);
+  --luxe-border-default: #e4e2dd;
+  --luxe-border-strong: rgb(18 18 18 / 0.25);
+
+  /* Optional Menswear Campaign Accent */
+  --luxe-accent-oxblood: #5c1f24;
+  --luxe-overlay-scrim: linear-gradient(
+    180deg,
+    rgb(18 18 18 / 0.08) 0%,
+    rgb(18 18 18 / 0) 40%,
+    rgb(18 18 18 / 0.62) 100%
+  );
+
+  /* Balanced Contemporary Geometry */
+  --luxe-radius-container: 18px;
+  --luxe-radius-editorial: 16px;
+  --luxe-radius-product: 12px;
+  --luxe-radius-button: 8px;
+  --luxe-radius-input: 8px;
+  --luxe-radius-pill: 9999px;
+
+  /* Typography Refinements */
+  --luxe-font-display: var(--font-heading--family);
+  --luxe-font-body: var(--font-body--family);
+  --luxe-font-ui: var(--font-subheading--family);
+  --luxe-font-accent: var(--font-accent--family);
+  --luxe-tracking-eyebrow: 0.12em;
+  --luxe-tracking-micro: 0.08em;
+  --luxe-tracking-display: -0.02em;
+  --luxe-quote-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  --luxe-product-title-size: 0.875rem;
+  --luxe-product-price-size: 0.875rem;
+
+  /* 8px Architectural Spacing Rhythm */
+  --luxe-space-2xs: 0.25rem;
+  --luxe-space-xs: 0.5rem;
+  --luxe-space-sm: 1rem;
+  --luxe-space-md: 1.5rem;
+  --luxe-space-lg: 2.5rem;
+  --luxe-space-xl: 3.5rem;
+  --luxe-space-2xl: 5rem;
+
+  /* Quiet Editorial Motion */
+  --luxe-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --luxe-duration-fast: 200ms;
+  --luxe-duration-media: 600ms;
+  --luxe-hover-zoom: 1.03;
+}
+
+@media screen and (max-width: 749px) {
+  :root {
+    --luxe-radius-container: 14px;
+    --luxe-radius-editorial: 12px;
+    --luxe-radius-product: 10px;
+  }
+}
+
+/* ==========================================================================
+   Scoped Reusable Utility Primitives (Strictly .luxe-* Namespaced)
+   ========================================================================== */
+
+.luxe-eyebrow {
+  font-family: var(--luxe-font-ui);
+  font-size: var(--font-size--2xs, 0.75rem);
+  font-weight: 500;
+  letter-spacing: var(--luxe-tracking-eyebrow);
+  text-transform: uppercase;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.luxe-heading {
+  font-family: var(--luxe-font-display);
+  font-weight: 400;
+  letter-spacing: var(--luxe-tracking-display);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.luxe-pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--minimum-touch-target, 44px);
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--luxe-radius-pill);
+  font-family: var(--luxe-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: var(--luxe-tracking-micro);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--luxe-duration-fast) var(--luxe-ease-editorial),
+    color var(--luxe-duration-fast) var(--luxe-ease-editorial),
+    border-color var(--luxe-duration-fast) var(--luxe-ease-editorial);
+}
+
+.luxe-pill-button--primary {
+  background-color: var(--luxe-ink-primary);
+  color: var(--luxe-ink-inverse);
+  border-color: var(--luxe-ink-primary);
+}
+
+.luxe-pill-button--inverse {
+  background-color: var(--luxe-ink-inverse);
+  color: var(--luxe-ink-primary);
+  border-color: var(--luxe-ink-inverse);
+}
+
+.luxe-pill-button--outline {
+  background-color: transparent;
+  color: currentcolor;
+  border-color: currentcolor;
+}
+
+.luxe-icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: var(--luxe-radius-pill);
+  transition:
+    transform var(--luxe-duration-fast) var(--luxe-ease-editorial),
+    background-color var(--luxe-duration-fast) var(--luxe-ease-editorial),
+    color var(--luxe-duration-fast) var(--luxe-ease-editorial);
+}
+
+.luxe-price-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .luxe-pill-button--primary:hover {
+    background-color: var(--luxe-surface-espresso);
+    border-color: var(--luxe-surface-espresso);
+  }
+
+  .luxe-pill-button--inverse:hover {
+    background-color: var(--luxe-surface-stone);
+  }
+
+  .luxe-pill-button--outline:hover {
+    background-color: var(--luxe-ink-primary);
+    color: var(--luxe-ink-inverse);
+    border-color: var(--luxe-ink-primary);
+  }
+
+  .luxe-media-zoom img {
+    transition: transform var(--luxe-duration-media) var(--luxe-ease-editorial);
+  }
+
+  .luxe-media-zoom:hover img {
+    transform: scale(var(--luxe-hover-zoom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luxe-pill-button,
+  .luxe-icon-circle,
+  .luxe-media-zoom img {
+    transition: none;
+  }
+}

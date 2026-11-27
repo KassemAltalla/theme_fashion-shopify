@@ -1,0 +1,6 @@
+# Local agent tooling & planning docs (not part of Shopify theme bundle)
+.agents/
+PROJECT_AUDIT.md
+DESIGN_SYSTEM.md
+COMPONENT_ARCHITECTURE.md
+IMPLEMENTATION_ROADMAP.md

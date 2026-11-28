@@ -29,6 +29,7 @@
         "corner_radius": 18,
         "container_background": "#231f1d",
         "text_color": "#faf9f6",
+        "background_color": "",
         "padding-block-start": 20,
         "padding-block-end": 48
       }
@@ -96,6 +97,7 @@
         "card_height_desktop": 480,
         "card_radius": 16,
         "show_collection_description": false,
+        "background_color": "",
         "padding-block-start": 56,
         "padding-block-end": 56
       }
@@ -109,9 +111,11 @@
           "static": true,
           "settings": {
             "product_card_gap": 8,
+            "background_color": "",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
@@ -127,6 +131,7 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
+                "border_color": "",
                 "border_radius": 12,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
@@ -149,6 +154,7 @@
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "text_color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
@@ -174,6 +180,7 @@
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
+                "text_color": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -207,6 +214,7 @@
         "layout_style": "editorial_asymmetric",
         "columns_desktop": 4,
         "row_height_desktop": 400,
+        "background_color": "",
         "padding-block-start": 56,
         "padding-block-end": 56
       }
@@ -251,6 +259,7 @@
         "layout_alignment": "intro-left",
         "card_aspect_ratio": "4 / 5",
         "card_radius": 16,
+        "background_color": "",
         "padding-block-start": 56,
         "padding-block-end": 56
       }
@@ -258,14 +267,13 @@
     "luxe_editorial_testimonial": {
       "type": "luxe-editorial-testimonial",
       "disabled": true,
-      "blocks": {},
-      "block_order": [],
       "settings": {
         "eyebrow": "Client Perspectives",
         "section_width": "page-width",
         "corner_radius": 18,
         "card_background": "#c9b29b",
         "text_color": "#ffffff",
+        "background_color": "",
         "padding-block-start": 56,
         "padding-block-end": 72
       }

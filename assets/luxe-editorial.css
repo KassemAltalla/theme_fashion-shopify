@@ -666,10 +666,13 @@
     grid-column: span 2;
   }
 
-  /* Keep card media heights uniform across asymmetric rows */
+  /* Keep card media heights uniform across asymmetric rows (overrides card-gallery inline --gallery-aspect-ratio) */
   .luxe-product-grid__list--asymmetric .luxe-product-grid__item .card-gallery {
     height: var(--luxe-grid-row-height, 400px);
-    --gallery-aspect-ratio: auto;
+    /* stylelint-disable-next-line declaration-no-important */
+    --gallery-aspect-ratio: auto !important;
+    /* stylelint-disable-next-line declaration-no-important */
+    aspect-ratio: auto !important;
   }
 
   .luxe-product-grid__list--asymmetric .luxe-product-grid__item slideshow-component,
@@ -677,6 +680,7 @@
   .luxe-product-grid__list--asymmetric .luxe-product-grid__item slideshow-slides,
   .luxe-product-grid__list--asymmetric .luxe-product-grid__item .product-media__image {
     height: 100%;
+    object-fit: cover;
   }
 }
 

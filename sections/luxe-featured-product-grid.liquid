@@ -48,12 +48,14 @@
 
         {%- for filter_col in section.settings.filter_collections -%}
           {%- if filter_col != blank -%}
-            <a
-              href="{{ filter_col.url }}"
-              class="luxe-product-grid__pill"
-            >
-              {{- filter_col.title | escape -}}
-            </a>
+            {%- unless target_collection != blank and filter_col.id == target_collection.id -%}
+              <a
+                href="{{ filter_col.url }}"
+                class="luxe-product-grid__pill"
+              >
+                {{- filter_col.title | escape -}}
+              </a>
+            {%- endunless -%}
           {%- endif -%}
         {%- endfor -%}
 

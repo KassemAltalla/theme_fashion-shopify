@@ -6,176 +6,109 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
-    "hero_jVaWmY": {
-      "type": "hero",
+    "luxe_campaign_hero": {
+      "type": "luxe-campaign-hero",
+      "settings": {
+        "image_focal_point": "center center",
+        "overlay_opacity": 35,
+        "eyebrow": "FASHION · Contemporary Menswear",
+        "heading": "Curated Tailoring & Modern Silhouettes",
+        "heading_tag": "h2",
+        "description": "Contemporary menswear designed for architectural proportion, enduring materials, and effortless everyday dressing.",
+        "primary_cta_label": "Explore Collection",
+        "primary_cta_link": "shopify://collections/all",
+        "secondary_cta_label": "",
+        "secondary_cta_link": "",
+        "section_width": "page-width",
+        "section_height": "medium",
+        "content_position": "middle-left",
+        "text_alignment": "left",
+        "corner_radius": 18,
+        "container_background": "#231f1d",
+        "text_color": "#faf9f6",
+        "padding-block-start": 20,
+        "padding-block-end": 48
+      }
+    },
+    "luxe_category_showcase": {
+      "type": "luxe-category-showcase",
       "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
+        "cat_winter": {
+          "type": "category_item",
           "settings": {
-            "text": "<p>Browse our latest products</p>",
-            "text_color": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "collection": "winter-clothes",
+            "custom_heading": "",
+            "custom_description": "",
+            "image_focal_point": "center top",
+            "highlight_pill": true
+          }
         },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
+        "cat_man_jackets": {
+          "type": "category_item",
           "settings": {
-            "label": "Shop all",
-            "link": "shopify://collections/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0,0,0,0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
-          },
-          "blocks": {}
+            "collection": "man-jackets",
+            "custom_heading": "",
+            "custom_description": "",
+            "image_focal_point": "center top",
+            "highlight_pill": false
+          }
+        },
+        "cat_hoodies": {
+          "type": "category_item",
+          "settings": {
+            "collection": "hoodies",
+            "custom_heading": "",
+            "custom_description": "",
+            "image_focal_point": "center top",
+            "highlight_pill": false
+          }
+        },
+        "cat_sweatpants": {
+          "type": "category_item",
+          "settings": {
+            "collection": "sweatpants",
+            "custom_heading": "",
+            "custom_description": "",
+            "image_focal_point": "center top",
+            "highlight_pill": false
+          }
         }
       },
       "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
+        "cat_winter",
+        "cat_man_jackets",
+        "cat_hoodies",
+        "cat_sweatpants"
       ],
-      "name": "t:names.hero",
       "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "stack_media_on_mobile": false,
-        "custom_mobile_media": false,
-        "media_type_1_mobile": "image",
-        "media_type_2_mobile": "image",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
+        "eyebrow": "Collections",
+        "heading": "Crafted for the Modern Man",
+        "heading_size": "md",
+        "description": "Explore our core menswear categories designed for seasonal versatility and clean silhouette.",
+        "header_alignment": "split",
+        "show_divider": false,
         "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "background_color": "rgba(0,0,0,0)",
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
+        "desktop_layout": "asymmetric",
+        "mobile_layout": "scroll-snap",
+        "card_height_desktop": 480,
+        "card_radius": 16,
+        "show_collection_description": false,
+        "padding-block-start": 56,
+        "padding-block-end": 56
       }
     },
-    "product_list_fa6P9H": {
-      "type": "product-list",
+    "luxe_featured_product_grid": {
+      "type": "luxe-featured-product-grid",
       "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
-          "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "link",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
-        },
         "static-product-card": {
           "type": "_product-card",
           "name": "t:names.product_card",
           "static": true,
           "settings": {
-            "product_card_gap": 4,
+            "product_card_gap": 8,
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
@@ -186,15 +119,15 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "product_card_gallery_677WP3": {
+            "product-card-gallery": {
               "type": "_product-card-gallery",
               "name": "t:names.product_card_media",
               "settings": {
-                "image_ratio": "adapt",
+                "image_ratio": "portrait",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_radius": 0,
+                "border_radius": 12,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -202,16 +135,16 @@
               },
               "blocks": {}
             },
-            "product_title_YXxMTj": {
+            "product_title": {
               "type": "product-title",
               "name": "t:names.product_title",
               "settings": {
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
-                "type_preset": "rte",
+                "type_preset": "paragraph",
                 "font": "var(--font-body--family)",
-                "font_size": "1rem",
+                "font_size": "0.875rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
@@ -226,7 +159,7 @@
               },
               "blocks": {}
             },
-            "price_JQzVV4": {
+            "price": {
               "type": "price",
               "name": "t:names.product_price",
               "settings": {
@@ -237,7 +170,7 @@
                 "width": "100%",
                 "alignment": "left",
                 "font": "var(--font-body--family)",
-                "font_size": "1rem",
+                "font_size": "0.875rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
@@ -250,36 +183,99 @@
             }
           },
           "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
+            "product-card-gallery",
+            "product_title",
+            "price"
           ]
         }
       },
-      "name": "Featured collection",
       "settings": {
+        "eyebrow": "Featured Selection",
+        "heading": "New & Curated",
+        "heading_size": "md",
+        "description": "",
         "collection": "all",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
+        "filter_collections": [
+          "man-jackets",
+          "hoodies",
+          "sweatpants",
+          "winter-clothes"
+        ],
+        "view_all_label": "View all",
+        "products_to_show": 6,
         "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "layout_style": "editorial_asymmetric",
+        "columns_desktop": 4,
+        "row_height_desktop": 400,
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "luxe_style_inspirations": {
+      "type": "luxe-style-inspirations",
+      "blocks": {
+        "insp_outerwear": {
+          "type": "inspiration_card",
+          "settings": {
+            "image_focal_point": "center top",
+            "title": "Seasonal Outerwear",
+            "description": "",
+            "cta_label": "Explore",
+            "link": "shopify://collections/man-jackets",
+            "overlay_opacity": 45
+          }
+        },
+        "insp_winter": {
+          "type": "inspiration_card",
+          "settings": {
+            "image_focal_point": "center top",
+            "title": "Winter Essentials",
+            "description": "",
+            "cta_label": "Explore",
+            "link": "shopify://collections/winter-clothes",
+            "overlay_opacity": 45
+          }
+        }
+      },
+      "block_order": [
+        "insp_outerwear",
+        "insp_winter"
+      ],
+      "settings": {
+        "eyebrow": "Lookbook",
+        "heading": "Style Inspirations",
+        "description": "<p>Discover seasonal combinations across our core collections.</p>",
+        "cta_label": "Shop All",
+        "cta_link": "shopify://collections/all",
+        "section_width": "page-width",
+        "layout_alignment": "intro-left",
+        "card_aspect_ratio": "4 / 5",
+        "card_radius": 16,
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "luxe_editorial_testimonial": {
+      "type": "luxe-editorial-testimonial",
+      "disabled": true,
+      "blocks": {},
+      "block_order": [],
+      "settings": {
+        "eyebrow": "Client Perspectives",
+        "section_width": "page-width",
+        "corner_radius": 18,
+        "card_background": "#c9b29b",
+        "text_color": "#ffffff",
+        "padding-block-start": 56,
+        "padding-block-end": 72
       }
     }
   },
   "order": [
-    "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "luxe_campaign_hero",
+    "luxe_category_showcase",
+    "luxe_featured_product_grid",
+    "luxe_style_inspirations",
+    "luxe_editorial_testimonial"
   ]
 }

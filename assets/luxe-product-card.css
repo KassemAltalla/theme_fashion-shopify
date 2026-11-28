@@ -1,0 +1,220 @@
+/* ==========================================================================
+   FASHION — Unified Luxury Product Card System (Round 2 Visual Refinement)
+   Strictly scoped to product-card components across collections, search,
+   recommendations, product lists, and homepage featured grids.
+   Does NOT alter PDP media-gallery or core Horizon commerce mechanics.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Outer Product Card Surface (Warm Stone #F5F4F0)
+   -------------------------------------------------------------------------- */
+product-card {
+  display: block;
+  height: 100%;
+}
+
+product-card .product-card__content,
+product-card .product-card__content.spacing-style {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--luxe-surface-stone, #f5f4f0);
+  border-radius: var(--luxe-radius-product, 12px);
+  padding: 0.5rem 0.5rem 0.875rem;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  transition: background-color var(--luxe-duration-fast, 200ms) var(--luxe-ease-editorial, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* --------------------------------------------------------------------------
+   2. Inner Product Image Container (Pure White #FFFFFF, Strict 4 / 5)
+   -------------------------------------------------------------------------- */
+product-card .card-gallery {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background-color: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+product-card .card-gallery slideshow-component,
+product-card .card-gallery slideshow-container,
+product-card .card-gallery slideshow-slides,
+product-card .card-gallery slideshow-slide {
+  width: 100%;
+  height: 100%;
+}
+
+product-card .card-gallery .product-media-container,
+product-card .card-gallery .product-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background-color: #ffffff;
+}
+
+product-card .card-gallery .product-media {
+  /* Balanced internal breathing room without over-shrinking images that have built-in white margins */
+  padding: clamp(0.375rem, 3%, 0.75rem);
+  box-sizing: border-box;
+}
+
+product-card .card-gallery .product-media__image {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+
+/* Preserve contain inside homepage asymmetric wide rows as well */
+@media screen and (min-width: 990px) {
+  .luxe-product-grid__list--asymmetric .luxe-product-grid__item .product-media__image {
+    object-fit: contain;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Refined Hover Transition (Desktop Pointer + Reduced-Motion Safe)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  product-card .card-gallery .product-media__image {
+    transition: transform var(--luxe-duration-media, 600ms) var(--luxe-ease-editorial, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  product-card:hover .card-gallery .product-media__image {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  product-card .product-card__content,
+  product-card .card-gallery .product-media__image {
+    transition: none;
+  }
+
+  product-card:hover .card-gallery .product-media__image {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Badges (Sold Out Priority & Noticeable Luxury Red Discount Badge)
+   -------------------------------------------------------------------------- */
+product-card .product-badges {
+  inset-block-start: 0.625rem;
+  inset-inline-start: 0.625rem;
+  inset-inline-end: auto;
+  inset-block-end: auto;
+}
+
+product-card .product-badges__badge {
+  padding-block: 0.25rem;
+  padding-inline: 0.625rem;
+  font-family: var(--luxe-font-ui, var(--font-subheading--family));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  border-radius: var(--luxe-radius-pill, 9999px);
+}
+
+product-card .product-badges__badge--discount {
+  background-color: #b3261e;
+  color: #ffffff;
+}
+
+product-card .product-badges__badge--sold-out {
+  background-color: var(--luxe-surface-stone, #f5f4f0);
+  color: var(--luxe-ink-secondary, #4e4d4a);
+  border: 1px solid var(--luxe-border-default, #e4e2dd);
+}
+
+/* --------------------------------------------------------------------------
+   5. Product Information Area (Warm Stone Surface, Balanced Hierarchy)
+   -------------------------------------------------------------------------- */
+product-card .product-card__content > :not(.card-gallery) {
+  padding-inline: 0.375rem;
+}
+
+product-card .text-block.product-title,
+product-card a[class*='product-title'] {
+  font-family: var(--luxe-font-body, var(--font-body--family));
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--luxe-ink-primary, #121212);
+}
+
+product-card .text-block.product-title p,
+product-card .text-block.product-title h3,
+product-card .text-block.product-title h4 {
+  margin: 0;
+}
+
+product-card product-price {
+  margin-block-start: auto;
+  padding-block-start: 0.125rem;
+  font-family: var(--luxe-font-body, var(--font-body--family));
+  font-variant-numeric: tabular-nums;
+}
+
+product-card product-price .price {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--luxe-ink-primary, #121212);
+}
+
+product-card product-price .price-item--sale {
+  color: var(--luxe-ink-primary, #121212);
+  font-weight: 600;
+}
+
+product-card product-price .compare-at-price {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--luxe-ink-muted, #6b6a66);
+  text-decoration: line-through;
+  margin-inline-start: 0.375rem;
+}
+
+@media screen and (max-width: 749px) {
+  product-card .product-card__content {
+    border-radius: var(--luxe-radius-product, 10px);
+    padding: 0.375rem 0.375rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  product-card .card-gallery {
+    border-radius: 6px;
+  }
+
+  product-card .product-card__content > :not(.card-gallery) {
+    padding-inline: 0.25rem;
+  }
+
+  product-card .product-badges {
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+  }
+
+  product-card .product-badges__badge {
+    font-size: 0.625rem;
+    padding-block: 0.1875rem;
+    padding-inline: 0.5rem;
+  }
+
+  product-card .text-block.product-title {
+    font-size: 0.8125rem;
+  }
+
+  product-card product-price .price {
+    font-size: 0.875rem;
+  }
+}

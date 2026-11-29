@@ -1,0 +1,342 @@
+{%- liquid
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign active_variant = product.selected_or_first_available_variant
+
+  assign has_description = false
+  if section.settings.show_description and product.description != blank
+    assign has_description = true
+  endif
+
+  assign mf_material = product.metafields.custom.material.value | default: product.metafields.shopify.fabric.value
+  assign mf_composition = product.metafields.custom.composition.value
+  assign mf_fit = product.metafields.custom.fit.value
+  assign mf_care = product.metafields.custom.care.value | default: product.metafields.descriptors.care_guide.value
+  assign mf_size_fit = product.metafields.custom.size_and_fit.value
+
+  assign has_specs = false
+  if section.settings.show_product_details
+    if product.type != blank or mf_material != blank or mf_composition != blank or mf_fit != blank or mf_care != blank
+      assign has_specs = true
+    elsif section.settings.show_vendor and product.vendor != blank
+      assign has_specs = true
+    elsif section.settings.show_sku and active_variant.sku != blank
+      assign has_specs = true
+    endif
+  endif
+
+  assign has_size_fit = false
+  if section.settings.show_size_and_fit
+    if mf_size_fit != blank or section.settings.size_and_fit_content != blank
+      assign has_size_fit = true
+    endif
+  endif
+
+  assign has_shipping_policy = false
+  assign has_refund_policy = false
+  if section.settings.show_policies
+    if shop.shipping_policy.body != blank
+      assign has_shipping_policy = true
+    endif
+    if shop.refund_policy.body != blank
+      assign has_refund_policy = true
+    endif
+  endif
+
+  assign has_accordions = false
+  if has_size_fit or has_shipping_policy or has_refund_policy
+    assign has_accordions = true
+  endif
+
+  assign has_aside = false
+  if has_specs or has_accordions
+    assign has_aside = true
+  endif
+
+  assign has_any_content = false
+  if has_description or has_aside
+    assign has_any_content = true
+  endif
+-%}
+
+{%- if has_any_content -%}
+  <div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+
+  <div
+    class="section section--{{ section.settings.section_width }} spacing-style luxe-pdp-details{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+    style="{% render 'spacing-style', settings: section.settings %}"
+  >
+    <div class="luxe-pdp-details__surface">
+      <div class="luxe-pdp-details__grid{% if has_description and has_aside %} luxe-pdp-details__grid--two-col{% endif %}">
+        {%- if has_description -%}
+          <div class="luxe-pdp-details__description">
+            {%- if section.settings.description_eyebrow != blank -%}
+              <p class="luxe-eyebrow luxe-pdp-details__eyebrow">{{ section.settings.description_eyebrow | escape }}</p>
+            {%- endif -%}
+
+            {%- if section.settings.description_heading != blank -%}
+              <h2 class="luxe-pdp-details__heading">{{ section.settings.description_heading | escape }}</h2>
+            {%- endif -%}
+
+            <div class="luxe-pdp-details__prose rte">
+              {{ product.description }}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if has_aside -%}
+          <div class="luxe-pdp-details__aside">
+            {%- if has_specs -%}
+              <div class="luxe-pdp-details__card">
+                <h2 class="luxe-pdp-details__subhead">{{ section.settings.details_heading | default: 'Product Details' | escape }}</h2>
+                <dl class="luxe-pdp-specs">
+                  {%- if section.settings.show_vendor and product.vendor != blank -%}
+                    <div class="luxe-pdp-specs__row">
+                      <dt class="luxe-pdp-specs__term">Brand</dt>
+                      <dd class="luxe-pdp-specs__val">{{ product.vendor | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if product.type != blank -%}
+                    <div class="luxe-pdp-specs__row">
+                      <dt class="luxe-pdp-specs__term">Category</dt>
+                      <dd class="luxe-pdp-specs__val">{{ product.type | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if mf_material != blank -%}
+                    <div class="luxe-pdp-specs__row">
+                      <dt class="luxe-pdp-specs__term">Material</dt>
+                      <dd class="luxe-pdp-specs__val">{{ mf_material | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if mf_composition != blank -%}
+                    <div class="luxe-pdp-specs__row">
+                      <dt class="luxe-pdp-specs__term">Composition</dt>
+                      <dd class="luxe-pdp-specs__val">{{ mf_composition | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if mf_fit != blank -%}
+                    <div class="luxe-pdp-specs__row">
+                      <dt class="luxe-pdp-specs__term">Fit</dt>
+                      <dd class="luxe-pdp-specs__val">{{ mf_fit | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if mf_care != blank -%}
+                    <div class="luxe-pdp-specs__row">
+                      <dt class="luxe-pdp-specs__term">Care</dt>
+                      <dd class="luxe-pdp-specs__val">{{ mf_care | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if section.settings.show_sku and active_variant.sku != blank -%}
+                    <div class="luxe-pdp-specs__row">
+                      <dt class="luxe-pdp-specs__term">Reference</dt>
+                      <dd class="luxe-pdp-specs__val">{{ active_variant.sku | escape }}</dd>
+                    </div>
+                  {%- endif -%}
+                </dl>
+              </div>
+            {%- endif -%}
+
+            {%- if has_accordions -%}
+              <div class="luxe-pdp-accordions">
+                {%- if has_size_fit -%}
+                  <details class="luxe-pdp-accordion">
+                    <summary class="luxe-pdp-accordion__summary">
+                      <span>{{ section.settings.size_fit_heading | default: 'Size & Fit' | escape }}</span>
+                      <span class="luxe-pdp-accordion__icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div class="luxe-pdp-accordion__body rte">
+                      {%- if mf_size_fit != blank -%}
+                        {{ mf_size_fit }}
+                      {%- else -%}
+                        {{ section.settings.size_and_fit_content }}
+                      {%- endif -%}
+                    </div>
+                  </details>
+                {%- endif -%}
+
+                {%- if has_shipping_policy -%}
+                  <details class="luxe-pdp-accordion">
+                    <summary class="luxe-pdp-accordion__summary">
+                      <span>Shipping</span>
+                      <span class="luxe-pdp-accordion__icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div class="luxe-pdp-accordion__body rte">
+                      {{ shop.shipping_policy.body }}
+                    </div>
+                  </details>
+                {%- endif -%}
+
+                {%- if has_refund_policy -%}
+                  <details class="luxe-pdp-accordion">
+                    <summary class="luxe-pdp-accordion__summary">
+                      <span>Returns &amp; Exchanges</span>
+                      <span class="luxe-pdp-accordion__icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div class="luxe-pdp-accordion__body rte">
+                      {{ shop.refund_policy.body }}
+                    </div>
+                  </details>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Editorial Product Details",
+  "tag": "section",
+  "class": "luxe-section-pdp-details",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show product description",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "description_eyebrow",
+      "label": "Description eyebrow",
+      "default": "Overview"
+    },
+    {
+      "type": "text",
+      "id": "description_heading",
+      "label": "Description heading",
+      "default": "Product Description"
+    },
+    {
+      "type": "header",
+      "content": "Product details (real Shopify data)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_details",
+      "label": "Show product details card",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "details_heading",
+      "label": "Details heading",
+      "default": "Product Details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU reference",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Size & fit and store policies"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_size_and_fit",
+      "label": "Show Size & Fit accordion (when populated)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "size_fit_heading",
+      "label": "Size & Fit heading",
+      "default": "Size & Fit"
+    },
+    {
+      "type": "richtext",
+      "id": "size_and_fit_content",
+      "label": "Verified Size & Fit fallback (optional)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "Show Shipping & Returns policies (from Shopify Policies)",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout & spacing"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Outer background color"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial Product Details",
+      "category": "Editorial"
+    }
+  ]
+}
+{% endschema %}
